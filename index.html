@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060b16">
+  <title>PWA Solar Rooftop — Executive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #060b16;
+      --bg-glow-1: rgba(0, 212, 255, 0.12);
+      --bg-glow-2: rgba(245, 158, 11, 0.10);
+      --surface: rgba(15, 23, 42, 0.72);
+      --surface-solid: #0f172a;
+      --surface-elevated: rgba(30, 41, 59, 0.65);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(0, 212, 255, 0.32);
+      --ink: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --cyan: #00d4ff;
+      --cyan-soft: rgba(0, 212, 255, 0.14);
+      --solar: #f59e0b;
+      --solar-soft: rgba(245, 158, 11, 0.15);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: 'Sarabun', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 0%, var(--bg-glow-1), transparent 42%),
+        radial-gradient(circle at 88% 8%, var(--bg-glow-2), transparent 38%);
+      background-attachment: fixed;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    /* Sticky Glass Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 11, 22, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(245, 158, 11, 0.22));
+      border: 1px solid var(--border-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.16);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scope-select-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .scope-select {
+      appearance: none;
+      -webkit-appearance: none;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-glow);
+      border-radius: 999px;
+      padding: 8px 32px 8px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .scope-select:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--cyan);
+    }
+
+    .scope-select option {
+      background: var(--surface-solid);
+      color: var(--ink);
+    }
+
+    .scope-select-arrow {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--cyan);
+    }
+
+    /* Desktop Top Navigation (hidden on mobile) */
+    .desktop-nav {
+      display: none;
+      max-width: 1180px;
+      margin: var(--space-4) auto 0;
+      padding: 0 var(--space-6);
+    }
+
+    .desktop-nav-inner {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+
+    .desktop-tab-btn {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .desktop-tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .desktop-tab-btn.active {
+      color: #060b16;
+      background: linear-gradient(135deg, var(--cyan), #38bdf8);
+      box-shadow: 0 0 16px rgba(0, 212, 255, 0.35);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-4) calc(var(--nav-height) + var(--space-6) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Scope Strip */
+    .hero-strip {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(14, 34, 62, 0.72));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-strip::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--solar), var(--emerald));
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .hero-meta {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .hero-meta strong {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .updated-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+    }
+
+    .updated-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    /* KPI Grid (2-column mobile-first) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: var(--space-4);
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14px;
+      right: 14px;
+      height: 2px;
+      border-radius: 999px;
+      opacity: 0.85;
+    }
+
+    .kpi-card.tone-cyan::after { background: var(--cyan); }
+    .kpi-card.tone-solar::after { background: var(--solar); }
+    .kpi-card.tone-emerald::after { background: var(--emerald); }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .kpi-value {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .kpi-unit {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    /* Glass Cards */
+    .grid-charts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .grid-charts .card {
+      margin-bottom: 0;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: inline-flex;
+      background: rgba(6, 11, 22, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .segmented button {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    /* Search Input */
+    .search-input {
+      width: 100%;
+      font: inherit;
+      font-size: 0.86rem;
+      color: var(--ink);
+      background: rgba(6, 11, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2);
+    }
+
+    /* Empty State */
+    .empty-state {
+      border: 1px dashed rgba(148, 163, 184, 0.28);
+      border-radius: var(--radius-sm);
+      background: rgba(6, 11, 22, 0.45);
+      padding: var(--space-6) var(--space-4);
+      text-align: center;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0 auto;
+      max-width: 480px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(6, 11, 22, 0.4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    thead th {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th.right, tbody td.right {
+      text-align: right;
+    }
+
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(0, 212, 255, 0.06);
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+    }
+
+    /* Mobile Card Lists for Regions & Stations */
+    .mobile-card-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: rgba(6, 11, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .item-card.clickable {
+      cursor: pointer;
+    }
+
+    .item-card.clickable:active {
+      transform: scale(0.99);
+      border-color: var(--cyan);
+    }
+
+    .item-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item-card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .item-card-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    .item-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .metric-cell-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .metric-cell-val {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-cyan { background: var(--cyan-soft); color: var(--cyan); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-solar { background: var(--solar-soft); color: var(--solar); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-muted { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+
+    /* Mobile Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(6, 11, 22, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .bottom-tab-btn {
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      padding: 7px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .bottom-tab-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    .bottom-tab-btn.active {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    /* Footer */
+    .footer-note {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive Breakpoints (Mobile-first -> Tablet -> Desktop) */
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+      }
+      .kpi-value {
+        font-size: 1.5rem;
+      }
+      .search-input {
+        width: 280px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .topbar-inner {
+        padding: 14px var(--space-6);
+      }
+      .brand-title {
+        font-size: 1.15rem;
+      }
+      .brand-subtitle {
+        font-size: 0.82rem;
+      }
+      .desktop-nav {
+        display: block;
+      }
+      .bottom-nav {
+        display: none;
+      }
+      .container {
+        padding: var(--space-6);
+      }
+      .chart-wrap {
+        height: 300px;
+      }
+      .footer-note {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .mobile-only {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .desktop-only {
+        display: none !important;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .grid-charts {
+        grid-template-columns: 1.4fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Glass Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">PWA Solar Executive</h1>
+          <p class="brand-subtitle">รายงานผลผลิตไฟฟ้าโซลาร์รูฟท็อป 240 เดือน</p>
+        </div>
+      </div>
+
+      <div class="scope-select-wrap">
+        <select id="regionFilter" class="scope-select" aria-label="เลือกขอบเขต กปภ.">
+          <option value="ALL">ภาพรวม กปภ.</option>
+          <option value="HQ">สนญ.กปภ.</option>
+          <option value="1">กปภ.เขต 1</option>
+          <option value="2">กปภ.เขต 2</option>
+          <option value="3">กปภ.เขต 3</option>
+          <option value="4">กปภ.เขต 4</option>
+          <option value="5">กปภ.เขต 5</option>
+          <option value="6">กปภ.เขต 6</option>
+          <option value="7">กปภ.เขต 7</option>
+          <option value="8">กปภ.เขต 8</option>
+          <option value="9">กปภ.เขต 9</option>
+          <option value="10">กปภ.เขต 10</option>
+        </select>
+        <svg class="scope-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop Pill Navigation -->
+  <nav class="desktop-nav" aria-label="เมนูหลัก">
+    <div class="desktop-nav-inner">
+      <button type="button" class="desktop-tab-btn active" data-tab="overview">ภาพรวมผู้บริหาร</button>
+      <button type="button" class="desktop-tab-btn" data-tab="regions">สรุปรายเขต 1–10</button>
+      <button type="button" class="desktop-tab-btn" data-tab="stations">รายสถานี 234 แห่ง</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- TAB 1: EXECUTIVE OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-strip">
+        <div class="hero-top">
+          <h2 class="hero-title" id="scopeTitle">ภาพรวม กปภ. (ทุกเขตและ สนญ.กปภ.)</h2>
+          <span class="updated-chip" id="updatedChip">
+            <span class="updated-dot"></span>
+            <span id="updatedText">รออัปเดตข้อมูล</span>
+          </span>
+        </div>
+        <p class="hero-meta">
+          โครงการ ESCO โซลาร์รูฟท็อป <strong>234 สถานี</strong> • กำลังผลิตติดตั้งรวม <strong>71,877.15 kWp</strong>
+          • ระยะเวลาโครงการ <strong>2025-04 ถึง 2046-11</strong> (260 เดือนปฏิทิน / 240 งวดต่อสถานี)
+        </p>
+      </div>
+
+      <!-- 8 Executive KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card tone-cyan">
+          <div class="kpi-label">สถานีติดตั้งทั้งหมด</div>
+          <div class="kpi-value num" id="kpiSites">234</div>
+          <div class="kpi-sub num" id="kpiSitesSub">สนญ. 1 แห่ง • ภูมิภาค 233 แห่ง</div>
+        </div>
+        <div class="kpi-card tone-cyan">
+          <div class="kpi-label">กำลังผลิตติดตั้งรวม</div>
+          <div class="kpi-value num" id="kpiKwp">71,877.15 <span class="kpi-unit">kWp</span></div>
+          <div class="kpi-sub num" id="kpiKwpSub">สนญ. 983.40 • ภูมิภาค 70,893.75 kWp</div>
+        </div>
+        <div class="kpi-card tone-solar">
+          <div class="kpi-label">แผนผลิตไฟฟ้าสะสม</div>
+          <div class="kpi-value num" id="kpiPlanKwh">—</div>
+          <div class="kpi-sub" id="kpiPlanSub">หน่วย kWh ตามแผน 240 งวด</div>
+        </div>
+        <div class="kpi-card tone-solar">
+          <div class="kpi-label">ผลผลิตจริงสะสม</div>
+          <div class="kpi-value num" id="kpiActualKwh">—</div>
+          <div class="kpi-sub" id="kpiActualSub">เทียบแผน: —</div>
+        </div>
+        <div class="kpi-card tone-emerald">
+          <div class="kpi-label">ผลประหยัดส่วนลด 25%</div>
+          <div class="kpi-value num" id="kpiDiscount25">—</div>
+          <div class="kpi-sub" id="kpiDiscount25Sub">ส่วนลดค่าไฟฟ้า 25% (บาท)</div>
+        </div>
+        <div class="kpi-card tone-emerald">
+          <div class="kpi-label">ผลประหยัดค่า Ft</div>
+          <div class="kpi-value num" id="kpiFtSavings">—</div>
+          <div class="kpi-sub" id="kpiFtSavingsSub">ผลประหยัดจากค่า Ft (บาท)</div>
+        </div>
+        <div class="kpi-card tone-emerald">
+          <div class="kpi-label">ผลประหยัดสุทธิรวม</div>
+          <div class="kpi-value num" id="kpiSavings">—</div>
+          <div class="kpi-sub" id="kpiSavingsSub">ส่วนลด 25% + ผลประหยัดค่า Ft</div>
+        </div>
+        <div class="kpi-card tone-emerald">
+          <div class="kpi-label">ลดก๊าซเรือนกระจก</div>
+          <div class="kpi-value num" id="kpiCo2">—</div>
+          <div class="kpi-sub" id="kpiCo2Sub">หน่วย tCO₂eq</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid-charts">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">แผนผลิตไฟฟ้า vs ผลผลิตจริง</h3>
+              <p class="card-subtitle">เปรียบเทียบหน่วยไฟฟ้า (kWh) ตลอดไทม์ไลน์โครงการ</p>
+            </div>
+            <div class="segmented" role="group" aria-label="ช่วงเวลาแสดงกราฟ">
+              <button type="button" class="active" data-granularity="yearly">รายปี</button>
+              <button type="button" data-granularity="monthly">รายเดือน</button>
+            </div>
+          </div>
+          <div id="timelineEmpty" class="empty-state">
+            <h3>รอข้อมูลไทม์ไลน์รายเดือน</h3>
+            <p>อัปเดตข้อมูลในตัวแปร <code>DASHBOARD_DATA.timeline</code> หรือไฟล์ <code>data.json</code> บน GitHub เพื่อแสดงกราฟเปรียบเทียบแผนและผลผลิตจริง</p>
+          </div>
+          <div id="timelineChartWrap" class="chart-wrap hidden">
+            <canvas id="timelineChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">โครงสร้างผลประหยัด (บาท)</h3>
+              <p class="card-subtitle">ค่าจัดการพลังงาน 75% • ส่วนลด 25% • ค่า Ft</p>
+            </div>
+          </div>
+          <div id="financeEmpty" class="empty-state">
+            <h3>รอข้อมูลทางการเงิน 20 ปี</h3>
+            <p>แสดงสัดส่วนค่าจัดการพลังงาน (75%), ส่วนลด 25% และผลประหยัดค่า Ft อัตโนมัติเมื่ออัปเดตข้อมูลไทม์ไลน์</p>
+          </div>
+          <div id="financeChartWrap" class="chart-wrap hidden">
+            <canvas id="financeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">ไทม์ไลน์รายเดือน (2025-04 ถึง 2046-11)</h3>
+            <p class="card-subtitle">สรุปแผนผลิต ผลผลิตจริง ผลประหยัดสุทธิ และลดคาร์บอนรายเดือน</p>
+          </div>
+          <input type="search" id="timelineSearch" class="search-input" placeholder="ค้นหาเดือน เช่น 2025-04 หรือ 2026">
+        </div>
+        <div id="timelineTableEmpty" class="empty-state">
+          <h3>ยังไม่มีรายการไทม์ไลน์รายเดือน</h3>
+          <p>เมื่ออัปเดตชุดข้อมูลบน GitHub ตารางจะแสดงข้อมูลครบทั้ง 260 เดือนปฏิทินโดยอัตโนมัติ</p>
+        </div>
+        <div id="timelineTableWrap" class="table-wrap hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>เดือน</th>
+                <th class="right">แผนรวม (kWh)</th>
+                <th class="right">ผลผลิตจริง (kWh)</th>
+                <th class="right">% เทียบแผน</th>
+                <th class="right">ส่วนลด 25% (บาท)</th>
+                <th class="right">ผลประหยัดค่า Ft (บาท)</th>
+                <th class="right">ผลประหยัดสุทธิ (บาท)</th>
+                <th class="right">ลดคาร์บอน (tCO₂eq)</th>
+              </tr>
+            </thead>
+            <tbody id="timelineTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REGIONS 1-10 -->
+    <section id="tab-regions" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">เปรียบเทียบแผน 20 ปี vs ผลผลิตจริง รายเขต</h3>
+            <p class="card-subtitle">ภาพรวม กปภ.เขต 1–10 (แตะที่เขตเพื่อเจาะดูข้อมูลเฉพาะเขต)</p>
+          </div>
+        </div>
+        <div id="regionChartEmpty" class="empty-state">
+          <h3>รอข้อมูลสรุปรายเขต 1–10</h3>
+          <p>อัปเดตข้อมูลใน <code>DASHBOARD_DATA.regions</code> หรือ <code>data.json</code> บน GitHub เพื่อแสดงกราฟเปรียบเทียบทั้ง 10 เขต</p>
+        </div>
+        <div id="regionChartWrap" class="chart-wrap hidden">
+          <canvas id="regionChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">สรุปผลการดำเนินงาน กปภ.เขต 1–10</h3>
+            <p class="card-subtitle">แตะที่รายการเขตเพื่อกรองภาพรวมผู้บริหารเฉพาะเขตนั้น</p>
+          </div>
+        </div>
+        <div id="regionListEmpty" class="empty-state">
+          <h3>ยังไม่มีข้อมูลรายเขต</h3>
+          <p>เมื่ออัปเดตข้อมูลรายเขต ระบบจะแสดงการ์ดสรุปสำหรับมือถือและตารางครบทั้ง กปภ.เขต 1–10</p>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="regionCardsWrap" class="mobile-card-list mobile-only hidden"></div>
+
+        <!-- Desktop Table -->
+        <div id="regionTableWrap" class="table-wrap desktop-only hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>เขต</th>
+                <th class="right">สถานี</th>
+                <th class="right">กำลังผลิต (kWp)</th>
+                <th class="right">แผนปีที่ 1 (kWh)</th>
+                <th class="right">แผน 20 ปี (kWh)</th>
+                <th class="right">ผลผลิตจริง (kWh)</th>
+                <th class="right">% เทียบแผน</th>
+                <th class="right">ผลประหยัด 20 ปี (บาท)</th>
+                <th class="right">ลดคาร์บอน (tCO₂eq)</th>
+              </tr>
+            </thead>
+            <tbody id="regionTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATIONS (234 SITES) -->
+    <section id="tab-stations" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">รายสถานี 234 แห่ง</h3>
+            <p class="card-subtitle">ตรวจสอบแผนผลิตและผลผลิตจริงรายสาขา (แสดงผลอย่างเดียว)</p>
+          </div>
+          <input type="search" id="stationSearch" class="search-input" placeholder="ค้นหาสาขา, จังหวัด, เลขบัญชีผู้ใช้ไฟ...">
+        </div>
+
+        <div id="stationListEmpty" class="empty-state">
+          <h3>รอข้อมูลรายสถานี 234 แห่ง</h3>
+          <p>อัปเดตข้อมูลใน <code>DASHBOARD_DATA.stations</code> หรือ <code>data.json</code> บน GitHub เพื่อแสดงรายละเอียดรายสาขา</p>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="stationCardsWrap" class="mobile-card-list mobile-only hidden"></div>
+
+        <!-- Desktop Table -->
+        <div id="stationTableWrap" class="table-wrap desktop-only hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>สาขา / สถานี</th>
+                <th>เขต</th>
+                <th>จังหวัด</th>
+                <th>เลขบัญชีผู้ใช้ไฟ</th>
+                <th>เดือนเริ่มผลิต</th>
+                <th class="right">กำลังผลิต (kWp)</th>
+                <th class="right">แผนสะสม (kWh)</th>
+                <th class="right">ผลจริงสะสม (kWh)</th>
+                <th class="right">% เทียบแผน</th>
+              </tr>
+            </thead>
+            <tbody id="stationTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>PWA Solar Rooftop Executive Dashboard • 234 สถานี • 71,877.15 kWp</span>
+      <span>โครงการ ESCO สำหรับผู้บริหาร กปภ. (โหมดแสดงผลอย่างเดียว)</span>
+    </footer>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="เมนูนำทางมือถือ">
+    <button type="button" class="bottom-tab-btn active" data-tab="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+        <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+        <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+      </svg>
+      <span>ภาพรวม</span>
+    </button>
+    <button type="button" class="bottom-tab-btn" data-tab="regions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>รายเขต 1–10</span>
+    </button>
+    <button type="button" class="bottom-tab-btn" data-tab="stations">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+      <span>234 สถานี</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         GITHUB DATA CONFIG — อัปเดตข้อมูลได้ที่นี่ หรือวางไฟล์ data.json ไว้โฟลเดอร์เดียวกัน
+         ระบบจะลองโหลด ./data.json อัตโนมัติก่อน หากไม่พบจะใช้ค่าใน DASHBOARD_DATA ด้านล่าง
+         ========================================================================= */
+      const DASHBOARD_DATA = {
+        lastUpdated: '', // เช่น 'เม.ย. 2568' หรือ '2025-04-30'
+        baseline: {
+          sites: 234,
+          hqSites: 1,
+          regionalSites: 233,
+          kwp: 71877.15,
+          hqKwp: 983.40,
+          regionalKwp: 70893.75,
+          timelineRange: '2025-04 ถึง 2046-11'
+        },
+        // รูปแบบแต่ละแถวใน timeline:
+        // { month: '2025-04', planKwh: 0, actualKwh: 0, fee75: 0, discount25: 0, ftSavings: 0, netSavings: 0, co2: 0 }
+        timeline: [],
+        // รูปแบบแต่ละแถวใน regions (สนญ.กปภ. ใช้ 'HQ' และ เขต 1-10 ใช้ '1'..'10'):
+        // { region: '1', sites: 0, kwp: 0, y1Plan: 0, y20Plan: 0, actualKwh: 0, y20Discount25: 0, y20FtSavings: 0, y20Savings: 0, y20Co2: 0 }
+        regions: [],
+        // รูปแบบแต่ละแถวใน stations (234 สถานี — สนญ.กปภ. ใช้ region: 'HQ'):
+        // { name: 'กปภ.สาขา...', region: '1', province: '...', accountNo: '...', startMonth: '2025-04', kwp: 0, planKwh: 0, actualKwh: 0 }
+        stations: []
+      };
+
+      const state = {
+        regionFilter: 'ALL',
+        granularity: 'yearly',
+        lastUpdated: DASHBOARD_DATA.lastUpdated,
+        baseline: DASHBOARD_DATA.baseline,
+        timelineRows: DASHBOARD_DATA.timeline.slice(),
+        regionRows: DASHBOARD_DATA.regions.slice(),
+        stationRows: DASHBOARD_DATA.stations.slice()
+      };
+
+      const charts = {
+        timeline: null,
+        finance: null,
+        region: null
+      };
+
+      // Formatters
+      const fmtInt = (n) => (n === null || n === undefined || Number.isNaN(n)) ? '—' : Math.round(n).toLocaleString('th-TH');
+      const fmtDec = (n, d = 2) => (n === null || n === undefined || Number.isNaN(n)) ? '—' : Number(n).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
+      const fmtCompact = (n, unit) => {
+        if (n === null || n === undefined || Number.isNaN(n)) return '—';
+        const abs = Math.abs(n);
+        if (abs >= 1e9) return `${fmtDec(n / 1e9, 2)} พันล้าน ${unit}`;
+        if (abs >= 1e6) return `${fmtDec(n / 1e6, 2)} ล้าน ${unit}`;
+        return `${fmtInt(n)} ${unit}`;
+      };
+
+      // Dark-mode Chart.js defaults
+      if (typeof Chart !== 'undefined') {
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.14)';
+        Chart.defaults.font.family = "'Sarabun', 'Inter', sans-serif";
+      }
+
+      // Navigation Tabs (sync both desktop pill nav and mobile bottom bar)
+      function switchTab(tabName) {
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Region Scope Selector
+      document.getElementById('regionFilter').addEventListener('change', (e) => {
+        state.regionFilter = e.target.value;
+        renderAll();
+      });
+
+      // Chart Granularity Toggle
+      document.querySelectorAll('.segmented button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.segmented button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.granularity = btn.dataset.granularity;
+          renderTimelineSection();
+        });
+      });
+
+      // Search Inputs
+      document.getElementById('timelineSearch').addEventListener('input', renderTimelineTable);
+      document.getElementById('stationSearch').addEventListener('input', renderStationsSection);
+
+      function normalizeRegion(val) {
+        const s = String(val || '').trim();
+        if (s === 'HQ' || s === 'สนญ.' || s === 'สนญ.กปภ.') return 'HQ';
+        return s;
+      }
+
+      function formatRegionLabel(val) {
+        const norm = normalizeRegion(val);
+        if (norm === 'HQ') return 'สนญ.กปภ.';
+        return norm ? `กปภ.เขต ${norm}` : 'ไม่ระบุ';
+      }
+
+      function getEffectiveRegionRows() {
+        const sortRegions = (list) => list.slice().sort((a, b) => {
+          const ra = normalizeRegion(a.region);
+          const rb = normalizeRegion(b.region);
+          if (ra === 'HQ') return -1;
+          if (rb === 'HQ') return 1;
+          return Number(ra) - Number(rb);
+        });
+
+        if (state.regionRows.length) return sortRegions(state.regionRows);
+        if (!state.stationRows.length) return [];
+        const map = {};
+        state.stationRows.forEach((s) => {
+          const rg = normalizeRegion(s.region || 'ไม่ระบุ');
+          if (!map[rg]) {
+            map[rg] = { region: rg, sites: 0, kwp: 0, y1Plan: 0, y20Plan: 0, actualKwh: 0, y20Discount25: 0, y20FtSavings: 0, y20Savings: 0, y20Co2: 0 };
+          }
+          map[rg].sites += 1;
+          map[rg].kwp += Number(s.kwp) || 0;
+          map[rg].y20Plan += Number(s.planKwh) || 0;
+          map[rg].actualKwh += Number(s.actualKwh) || 0;
+        });
+        return sortRegions(Object.values(map));
+      }
+
+      function renderHeaderAndKPIs() {
+        const reg = state.regionFilter;
+        const scopeLabel = reg === 'ALL' ? 'ภาพรวม กปภ. (ทุกเขตและ สนญ.กปภ.)' : formatRegionLabel(reg);
+        document.getElementById('scopeTitle').textContent = scopeLabel;
+
+        const hasData = state.timelineRows.length > 0 || state.regionRows.length > 0 || state.stationRows.length > 0;
+        const updatedText = document.getElementById('updatedText');
+        if (state.lastUpdated) {
+          updatedText.textContent = `อัปเดต: ${state.lastUpdated}`;
+        } else if (hasData) {
+          updatedText.textContent = 'พร้อมแสดงผล';
+        } else {
+          updatedText.textContent = 'รออัปเดตข้อมูล';
+        }
+
+        const filteredStations = state.stationRows.filter((s) => reg === 'ALL' || normalizeRegion(s.region) === reg);
+
+        let sites = state.baseline.sites;
+        let kwp = state.baseline.kwp;
+        let planKwh = null;
+        let actualKwh = null;
+        let discount25 = null;
+        let ftSavings = null;
+        let netSavings = null;
+        let co2 = null;
+
+        if (state.stationRows.length > 0) {
+          sites = filteredStations.length;
+          kwp = filteredStations.reduce((a, s) => a + (Number(s.kwp) || 0), 0);
+          planKwh = filteredStations.reduce((a, s) => a + (Number(s.planKwh) || 0), 0);
+          actualKwh = filteredStations.reduce((a, s) => a + (Number(s.actualKwh) || 0), 0);
+        } else if (reg !== 'ALL' && state.regionRows.length > 0) {
+          const rObj = state.regionRows.find((r) => normalizeRegion(r.region) === reg);
+          sites = rObj ? Number(rObj.sites) : 0;
+          kwp = rObj ? Number(rObj.kwp) : 0;
+          planKwh = rObj ? Number(rObj.y20Plan) : 0;
+          actualKwh = rObj ? Number(rObj.actualKwh) : 0;
+          discount25 = rObj && rObj.y20Discount25 !== undefined ? Number(rObj.y20Discount25) : null;
+          ftSavings = rObj && rObj.y20FtSavings !== undefined ? Number(rObj.y20FtSavings) : null;
+          netSavings = rObj ? Number(rObj.y20Savings) : 0;
+          co2 = rObj ? Number(rObj.y20Co2) : 0;
+        } else if (reg !== 'ALL') {
+          sites = null;
+          kwp = null;
+        }
+
+        if (reg === 'ALL' && state.timelineRows.length > 0) {
+          planKwh = state.timelineRows.reduce((a, t) => a + (Number(t.planKwh) || 0), 0);
+          actualKwh = state.timelineRows.reduce((a, t) => a + (Number(t.actualKwh) || 0), 0);
+          discount25 = state.timelineRows.reduce((a, t) => a + (Number(t.discount25) || 0), 0);
+          ftSavings = state.timelineRows.reduce((a, t) => a + (Number(t.ftSavings) || 0), 0);
+          netSavings = state.timelineRows.reduce((a, t) => a + (Number(t.netSavings) || 0), 0);
+          co2 = state.timelineRows.reduce((a, t) => a + (Number(t.co2) || 0), 0);
+        } else if (reg === 'ALL' && state.regionRows.length > 0 && !state.timelineRows.length) {
+          planKwh = state.regionRows.reduce((a, r) => a + (Number(r.y20Plan) || 0), 0);
+          actualKwh = state.regionRows.reduce((a, r) => a + (Number(r.actualKwh) || 0), 0);
+          discount25 = state.regionRows.reduce((a, r) => a + (Number(r.y20Discount25) || 0), 0);
+          ftSavings = state.regionRows.reduce((a, r) => a + (Number(r.y20FtSavings) || 0), 0);
+          netSavings = state.regionRows.reduce((a, r) => a + (Number(r.y20Savings) || 0), 0);
+          co2 = state.regionRows.reduce((a, r) => a + (Number(r.y20Co2) || 0), 0);
+        }
+
+        let hqSites = state.baseline.hqSites;
+        let regionalSites = state.baseline.regionalSites;
+        let hqKwp = state.baseline.hqKwp;
+        let regionalKwp = state.baseline.regionalKwp;
+
+        if (state.stationRows.length > 0) {
+          const hqList = state.stationRows.filter((s) => normalizeRegion(s.region) === 'HQ');
+          const regList = state.stationRows.filter((s) => normalizeRegion(s.region) !== 'HQ');
+          hqSites = hqList.length;
+          regionalSites = regList.length;
+          hqKwp = hqList.reduce((a, s) => a + (Number(s.kwp) || 0), 0);
+          regionalKwp = regList.reduce((a, s) => a + (Number(s.kwp) || 0), 0);
+        } else if (state.regionRows.length > 0) {
+          const hqList = state.regionRows.filter((r) => normalizeRegion(r.region) === 'HQ');
+          const regList = state.regionRows.filter((r) => normalizeRegion(r.region) !== 'HQ');
+          hqSites = hqList.reduce((a, r) => a + (Number(r.sites) || 0), 0);
+          regionalSites = regList.reduce((a, r) => a + (Number(r.sites) || 0), 0);
+          hqKwp = hqList.reduce((a, r) => a + (Number(r.kwp) || 0), 0);
+          regionalKwp = regList.reduce((a, r) => a + (Number(r.kwp) || 0), 0);
+        }
+
+        document.getElementById('kpiSites').textContent = sites === null ? '—' : fmtInt(sites);
+        if (reg === 'ALL') {
+          document.getElementById('kpiSitesSub').textContent = `สนญ. ${fmtInt(hqSites)} แห่ง • ภูมิภาค ${fmtInt(regionalSites)} แห่ง`;
+        } else {
+          document.getElementById('kpiSitesSub').textContent = sites === null ? 'รอข้อมูลรายเขต' : (reg === 'HQ' ? 'สนญ.กปภ. (กฟน.)' : `ภูมิภาค (${formatRegionLabel(reg)})`);
+        }
+
+        document.getElementById('kpiKwp').innerHTML = kwp === null
+          ? '—'
+          : `${fmtDec(kwp, 2)} <span class="kpi-unit">kWp</span>`;
+        if (reg === 'ALL') {
+          document.getElementById('kpiKwpSub').textContent = `สนญ. ${fmtDec(hqKwp, 2)} • ภูมิภาค ${fmtDec(regionalKwp, 2)} kWp`;
+        } else {
+          document.getElementById('kpiKwpSub').textContent = reg === 'HQ' ? 'สนญ.กปภ. (กฟน.)' : `ภูมิภาค (${formatRegionLabel(reg)})`;
+        }
+
+        document.getElementById('kpiPlanKwh').textContent = planKwh !== null && planKwh > 0 ? fmtCompact(planKwh, 'kWh') : '—';
+        document.getElementById('kpiPlanSub').textContent = planKwh !== null && planKwh > 0 ? `${fmtInt(planKwh)} kWh` : 'หน่วย kWh ตามแผน 240 งวด';
+
+        const hasActual = actualKwh !== null && actualKwh > 0;
+        document.getElementById('kpiActualKwh').textContent = hasActual ? fmtCompact(actualKwh, 'kWh') : '—';
+        if (hasActual && planKwh > 0) {
+          document.getElementById('kpiActualSub').textContent = `เทียบแผน: ${fmtDec((actualKwh / planKwh) * 100, 2)}%`;
+        } else {
+          document.getElementById('kpiActualSub').textContent = 'เทียบแผน: —';
+        }
+
+        document.getElementById('kpiDiscount25').textContent = discount25 !== null && discount25 > 0 ? fmtCompact(discount25, 'บาท') : '—';
+        document.getElementById('kpiDiscount25Sub').textContent = discount25 !== null && discount25 > 0 ? `${fmtInt(discount25)} บาท` : 'ส่วนลดค่าไฟฟ้า 25% (บาท)';
+
+        document.getElementById('kpiFtSavings').textContent = ftSavings !== null && ftSavings > 0 ? fmtCompact(ftSavings, 'บาท') : '—';
+        document.getElementById('kpiFtSavingsSub').textContent = ftSavings !== null && ftSavings > 0 ? `${fmtInt(ftSavings)} บาท` : 'ผลประหยัดจากค่า Ft (บาท)';
+
+        document.getElementById('kpiSavings').textContent = netSavings !== null && netSavings > 0 ? fmtCompact(netSavings, 'บาท') : '—';
+        document.getElementById('kpiSavingsSub').textContent = netSavings !== null && netSavings > 0 ? `${fmtInt(netSavings)} บาท` : 'ส่วนลด 25% + ผลประหยัดค่า Ft';
+
+        document.getElementById('kpiCo2').textContent = co2 !== null && co2 > 0 ? `${fmtInt(co2)} tCO₂eq` : '—';
+        document.getElementById('kpiCo2Sub').textContent = co2 !== null && co2 > 0 ? 'ลดก๊าซเรือนกระจกสะสม' : 'หน่วย tCO₂eq';
+      }
+
+      function renderTimelineSection() {
+        const hasData = state.timelineRows.length > 0;
+        document.getElementById('timelineEmpty').classList.toggle('hidden', hasData);
+        document.getElementById('timelineChartWrap').classList.toggle('hidden', !hasData);
+        document.getElementById('financeEmpty').classList.toggle('hidden', hasData);
+        document.getElementById('financeChartWrap').classList.toggle('hidden', !hasData);
+        document.getElementById('timelineTableEmpty').classList.toggle('hidden', hasData);
+        document.getElementById('timelineTableWrap').classList.toggle('hidden', !hasData);
+
+        if (!hasData) {
+          if (charts.timeline) { charts.timeline.destroy(); charts.timeline = null; }
+          if (charts.finance) { charts.finance.destroy(); charts.finance = null; }
+          return;
+        }
+
+        let labels = [];
+        let planSeries = [];
+        let actualSeries = [];
+
+        if (state.granularity === 'yearly') {
+          const byYear = {};
+          state.timelineRows.forEach((r) => {
+            const y = String(r.month || '').slice(0, 4);
+            if (!byYear[y]) byYear[y] = { plan: 0, actual: 0 };
+            byYear[y].plan += Number(r.planKwh) || 0;
+            byYear[y].actual += Number(r.actualKwh) || 0;
+          });
+          labels = Object.keys(byYear).sort();
+          planSeries = labels.map((y) => byYear[y].plan);
+          actualSeries = labels.map((y) => byYear[y].actual);
+        } else {
+          labels = state.timelineRows.map((r) => r.month);
+          planSeries = state.timelineRows.map((r) => Number(r.planKwh) || 0);
+          actualSeries = state.timelineRows.map((r) => Number(r.actualKwh) || 0);
+        }
+
+        if (typeof Chart !== 'undefined') {
+          if (charts.timeline) charts.timeline.destroy();
+          charts.timeline = new Chart(document.getElementById('timelineChart'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'แผนผลิต (kWh)',
+                  data: planSeries,
+                  backgroundColor: 'rgba(0, 212, 255, 0.78)',
+                  borderRadius: 6
+                },
+                {
+                  label: 'ผลผลิตจริง (kWh)',
+                  data: actualSeries,
+                  backgroundColor: 'rgba(245, 158, 11, 0.88)',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } }
+              },
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    callback: (v) => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v.toLocaleString('th-TH')
+                  }
+                }
+              }
+            }
+          });
+
+          const sumFee75 = state.timelineRows.reduce((a, r) => a + (Number(r.fee75) || 0), 0);
+          const sumDisc25 = state.timelineRows.reduce((a, r) => a + (Number(r.discount25) || 0), 0);
+          const sumFt = state.timelineRows.reduce((a, r) => a + (Number(r.ftSavings) || 0), 0);
+
+          if (charts.finance) charts.finance.destroy();
+          charts.finance = new Chart(document.getElementById('financeChart'), {
+            type: 'doughnut',
+            data: {
+              labels: ['ค่าจัดการพลังงาน (75%)', 'ส่วนลดค่าไฟฟ้า (25%)', 'ผลประหยัดค่า Ft'],
+              datasets: [{
+                data: [sumFee75, sumDisc25, sumFt],
+                backgroundColor: ['#00d4ff', '#10b981', '#f59e0b'],
+                borderWidth: 2,
+                borderColor: '#0f172a'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '66%',
+              plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } }
+              }
+            }
+          });
+        }
+
+        renderTimelineTable();
+      }
+
+      function renderTimelineTable() {
+        const tbody = document.getElementById('timelineTbody');
+        if (!state.timelineRows.length) {
+          tbody.innerHTML = '';
+          return;
+        }
+        const q = document.getElementById('timelineSearch').value.trim().toLowerCase();
+        const filtered = state.timelineRows.filter((r) => !q || String(r.month).toLowerCase().includes(q));
+
+        tbody.innerHTML = filtered.map((r) => {
+          const plan = Number(r.planKwh) || 0;
+          const act = Number(r.actualKwh) || 0;
+          const pct = plan > 0 && act > 0 ? `${fmtDec((act / plan) * 100, 1)}%` : '—';
+          return `
+            <tr>
+              <td class="num"><strong>${r.month}</strong></td>
+              <td class="right num">${fmtInt(plan)}</td>
+              <td class="right num">${act > 0 ? fmtInt(act) : '—'}</td>
+              <td class="right num">${pct}</td>
+              <td class="right num">${fmtInt(Number(r.discount25) || 0)}</td>
+              <td class="right num">${fmtInt(Number(r.ftSavings) || 0)}</td>
+              <td class="right num"><strong>${fmtInt(Number(r.netSavings) || 0)}</strong></td>
+              <td class="right num">${fmtDec(Number(r.co2) || 0, 1)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function selectRegionAndOpenOverview(regionCode) {
+        state.regionFilter = normalizeRegion(regionCode);
+        document.getElementById('regionFilter').value = state.regionFilter;
+        renderAll();
+        switchTab('overview');
+      }
+
+      function renderRegionsSection() {
+        const rows = getEffectiveRegionRows();
+        const hasData = rows.length > 0;
+        document.getElementById('regionChartEmpty').classList.toggle('hidden', hasData);
+        document.getElementById('regionChartWrap').classList.toggle('hidden', !hasData);
+        document.getElementById('regionListEmpty').classList.toggle('hidden', hasData);
+        document.getElementById('regionCardsWrap').classList.toggle('hidden', !hasData);
+        document.getElementById('regionTableWrap').classList.toggle('hidden', !hasData);
+
+        if (!hasData) {
+          if (charts.region) { charts.region.destroy(); charts.region = null; }
+          return;
+        }
+
+        if (typeof Chart !== 'undefined') {
+          if (charts.region) charts.region.destroy();
+          charts.region = new Chart(document.getElementById('regionChart'), {
+            type: 'bar',
+            data: {
+              labels: rows.map((r) => normalizeRegion(r.region) === 'HQ' ? 'สนญ.กปภ.' : 'เขต ' + r.region),
+              datasets: [
+                {
+                  label: 'แผน 20 ปี (kWh)',
+                  data: rows.map((r) => Number(r.y20Plan) || 0),
+                  backgroundColor: 'rgba(0, 212, 255, 0.78)',
+                  borderRadius: 6
+                },
+                {
+                  label: 'ผลผลิตจริง (kWh)',
+                  data: rows.map((r) => Number(r.actualKwh) || 0),
+                  backgroundColor: 'rgba(245, 158, 11, 0.88)',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } }
+              },
+              scales: {
+                x: { grid: { display: false } },
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    callback: (v) => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v.toLocaleString('th-TH')
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // Mobile cards
+        const cardsWrap = document.getElementById('regionCardsWrap');
+        cardsWrap.innerHTML = rows.map((r) => {
+          const plan = Number(r.y20Plan) || 0;
+          const act = Number(r.actualKwh) || 0;
+          const pct = plan > 0 && act > 0 ? (act / plan) * 100 : null;
+          const badge = pct !== null
+            ? `<span class="pill ${pct >= 95 ? 'pill-emerald' : pct >= 80 ? 'pill-solar' : 'pill-danger'}">${fmtDec(pct, 1)}%</span>`
+            : '<span class="pill pill-muted">—</span>';
+          const regNorm = normalizeRegion(r.region);
+          return `
+            <div class="item-card clickable" data-region="${regNorm}">
+              <div class="item-card-head">
+                <div>
+                  <h4 class="item-card-title">${formatRegionLabel(r.region)}</h4>
+                  <p class="item-card-sub">${fmtInt(r.sites)} สถานี • ${fmtDec(r.kwp, 2)} kWp</p>
+                </div>
+                ${badge}
+              </div>
+              <div class="item-metrics">
+                <div>
+                  <div class="metric-cell-label">แผน 20 ปี</div>
+                  <div class="metric-cell-val num">${plan > 0 ? fmtCompact(plan, 'kWh') : '—'}</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">ผลผลิตจริง</div>
+                  <div class="metric-cell-val num">${act > 0 ? fmtCompact(act, 'kWh') : '—'}</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">ส่วนลด 25%</div>
+                  <div class="metric-cell-val num">${r.y20Discount25 > 0 ? fmtCompact(r.y20Discount25, 'บาท') : '—'}</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">ผลประหยัดค่า Ft</div>
+                  <div class="metric-cell-val num">${r.y20FtSavings > 0 ? fmtCompact(r.y20FtSavings, 'บาท') : '—'}</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">ผลประหยัดสุทธิ 20 ปี</div>
+                  <div class="metric-cell-val num">${r.y20Savings > 0 ? fmtCompact(r.y20Savings, 'บาท') : '—'}</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">ลดคาร์บอน</div>
+                  <div class="metric-cell-val num">${r.y20Co2 > 0 ? fmtInt(r.y20Co2) + ' tCO₂' : '—'}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        cardsWrap.querySelectorAll('.item-card.clickable').forEach((el) => {
+          el.addEventListener('click', () => selectRegionAndOpenOverview(el.dataset.region));
+        });
+
+        // Desktop table
+        const tbody = document.getElementById('regionTbody');
+        tbody.innerHTML = rows.map((r) => {
+          const plan = Number(r.y20Plan) || 0;
+          const act = Number(r.actualKwh) || 0;
+          const pct = plan > 0 && act > 0 ? `${fmtDec((act / plan) * 100, 1)}%` : '—';
+          const regNorm = normalizeRegion(r.region);
+          return `
+            <tr class="clickable" data-region="${regNorm}">
+              <td><strong>${formatRegionLabel(r.region)}</strong></td>
+              <td class="right num">${fmtInt(r.sites)}</td>
+              <td class="right num">${fmtDec(r.kwp, 2)}</td>
+              <td class="right num">${r.y1Plan > 0 ? fmtInt(r.y1Plan) : '—'}</td>
+              <td class="right num">${plan > 0 ? fmtInt(plan) : '—'}</td>
+              <td class="right num">${act > 0 ? fmtInt(act) : '—'}</td>
+              <td class="right num">${pct}</td>
+              <td class="right num">${r.y20Savings > 0 ? fmtInt(r.y20Savings) : '—'}</td>
+              <td class="right num">${r.y20Co2 > 0 ? fmtInt(r.y20Co2) : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('tr.clickable').forEach((tr) => {
+          tr.addEventListener('click', () => selectRegionAndOpenOverview(tr.dataset.region));
+        });
+      }
+
+      function renderStationsSection() {
+        const hasData = state.stationRows.length > 0;
+        document.getElementById('stationListEmpty').classList.toggle('hidden', hasData);
+        document.getElementById('stationCardsWrap').classList.toggle('hidden', !hasData);
+        document.getElementById('stationTableWrap').classList.toggle('hidden', !hasData);
+        if (!hasData) return;
+
+        const q = document.getElementById('stationSearch').value.trim().toLowerCase();
+        const reg = state.regionFilter;
+
+        const filtered = state.stationRows.filter((s) => {
+          if (reg !== 'ALL' && normalizeRegion(s.region) !== reg) return false;
+          if (q) {
+            const hay = `${s.name} ${s.province} ${s.accountNo} ${formatRegionLabel(s.region)}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const cardsWrap = document.getElementById('stationCardsWrap');
+        const tbody = document.getElementById('stationTbody');
+
+        if (!filtered.length) {
+          cardsWrap.innerHTML = '<div class="empty-state"><h3>ไม่พบสถานีตามเงื่อนไขที่ค้นหา</h3></div>';
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">ไม่พบสถานีตามเงื่อนไขที่ค้นหา</td></tr>';
+          return;
+        }
+
+        // Mobile cards
+        cardsWrap.innerHTML = filtered.map((s) => {
+          const plan = Number(s.planKwh) || 0;
+          const act = Number(s.actualKwh) || 0;
+          const pct = plan > 0 && act > 0 ? (act / plan) * 100 : null;
+          const badge = pct !== null
+            ? `<span class="pill ${pct >= 95 ? 'pill-emerald' : pct >= 80 ? 'pill-solar' : 'pill-danger'}">${fmtDec(pct, 1)}%</span>`
+            : '<span class="pill pill-muted">—</span>';
+          return `
+            <div class="item-card">
+              <div class="item-card-head">
+                <div>
+                  <h4 class="item-card-title">${s.name}</h4>
+                  <p class="item-card-sub">${formatRegionLabel(s.region)} • จ.${s.province || '—'} • บัญชี ${s.accountNo || '—'}</p>
+                </div>
+                ${badge}
+              </div>
+              <div class="item-metrics">
+                <div>
+                  <div class="metric-cell-label">กำลังผลิตติดตั้ง</div>
+                  <div class="metric-cell-val num">${fmtDec(s.kwp, 2)} kWp</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">เดือนเริ่มผลิต</div>
+                  <div class="metric-cell-val num">${s.startMonth || '—'}</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">แผนสะสม</div>
+                  <div class="metric-cell-val num">${plan > 0 ? fmtInt(plan) + ' kWh' : '—'}</div>
+                </div>
+                <div>
+                  <div class="metric-cell-label">ผลจริงสะสม</div>
+                  <div class="metric-cell-val num">${act > 0 ? fmtInt(act) + ' kWh' : '—'}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Desktop table
+        tbody.innerHTML = filtered.map((s) => {
+          const plan = Number(s.planKwh) || 0;
+          const act = Number(s.actualKwh) || 0;
+          const pct = plan > 0 && act > 0 ? (act / plan) * 100 : null;
+          const badge = pct !== null
+            ? `<span class="pill ${pct >= 95 ? 'pill-emerald' : pct >= 80 ? 'pill-solar' : 'pill-danger'}">${fmtDec(pct, 1)}%</span>`
+            : '<span class="pill pill-muted">—</span>';
+          return `
+            <tr>
+              <td><strong>${s.name}</strong></td>
+              <td>${formatRegionLabel(s.region)}</td>
+              <td>${s.province || '—'}</td>
+              <td class="num">${s.accountNo || '—'}</td>
+              <td class="num">${s.startMonth || '—'}</td>
+              <td class="right num">${fmtDec(s.kwp, 2)}</td>
+              <td class="right num">${plan > 0 ? fmtInt(plan) : '—'}</td>
+              <td class="right num">${act > 0 ? fmtInt(act) : '—'}</td>
+              <td class="right">${badge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeaderAndKPIs();
+        renderTimelineSection();
+        renderRegionsSection();
+        renderStationsSection();
+      }
+
+      // Optional auto-loader for GitHub Pages (loads ./data.json if present alongside index.html)
+      async function tryLoadExternalJson() {
+        try {
+          const res = await fetch('./data.json', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            if (data.lastUpdated) state.lastUpdated = data.lastUpdated;
+            if (data.baseline) state.baseline = Object.assign({}, state.baseline, data.baseline);
+            if (Array.isArray(data.timeline)) state.timelineRows = data.timeline;
+            if (Array.isArray(data.regions)) state.regionRows = data.regions;
+            if (Array.isArray(data.stations)) state.stationRows = data.stations;
+            renderAll();
+          }
+        } catch (_) {
+          // Silently fall back to inline DASHBOARD_DATA
+        }
+      }
+
+      renderAll();
+      tryLoadExternalJson();
+    })();
+  </script>
+</body>
+</html>
