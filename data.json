@@ -57,7 +57,7 @@
     {
       "month": "2025-08",
       "planKwh": 2489966.59,
-      "actualKwh": 2924308.36,
+      "actualKwh": 0.0,
       "noSolarCost": 9495487.58,
       "fee75": 6818524.5,
       "discount25": 2272841.5,
@@ -68,7 +68,7 @@
     {
       "month": "2025-09",
       "planKwh": 2593740.38,
-      "actualKwh": 2694374.75,
+      "actualKwh": 100189.86,
       "noSolarCost": 9890808.91,
       "fee75": 7102383.64,
       "discount25": 2367461.21,
@@ -79,7 +79,7 @@
     {
       "month": "2025-10",
       "planKwh": 2702719.09,
-      "actualKwh": 2824405.69,
+      "actualKwh": 104262.21,
       "noSolarCost": 10306376.53,
       "fee75": 7400793.92,
       "discount25": 2466931.3,
@@ -101,7 +101,7 @@
     {
       "month": "2025-12",
       "planKwh": 2715837.02,
-      "actualKwh": 2751145.63,
+      "actualKwh": 84803.11,
       "noSolarCost": 10356384.33,
       "fee75": 7436702.98,
       "discount25": 2478901.0,
